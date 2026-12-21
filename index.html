@@ -58,6 +58,11 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-ra
 #chips,.chipgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 #chips button,.chipgrid button{padding:9px 6px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
 .dbt{border-bottom:1px solid var(--bd);padding:8px 0}
+.th{width:34px;height:34px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-inline-end:8px}
+.thb{width:52px;height:52px;object-fit:cover;border-radius:8px;align-self:center;margin-bottom:4px}
+.gh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--bd);font-weight:700;scroll-margin-top:130px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:700}
+.prow:active{background:var(--bg)}
 </style></head><body>
 <header><b id="sn">Cashier</b><span class="chip" id="sync"></span><button id="inst" hidden data-i="inst"></button><button id="linkBtn">🔗</button><button id="lang">کوردی</button>
 <nav><button data-v="sell" data-i="sell" class="on"></button><button data-v="prod" data-i="prods"></button><button data-v="buy" data-i="buyt"></button><button data-v="rc" data-i="rc"></button><button data-v="debts" data-i="debts"></button><button data-v="cash" data-i="cash"></button><button data-v="sales" data-i="recs"></button></nav></header><div id="tbar" class="tbar"></div>
@@ -82,7 +87,7 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-ra
 
 <section id="v-prod" hidden>
  <div class="card">
-  <input id="pid" type="hidden">
+  <input id="pid" type="hidden"><div class="row" style="margin:0 0 10px;align-items:center"><img id="pthumb" class="thb" hidden style="margin:0"><button id="pph0" data-i="ipic"></button><button id="pphx" class="x" hidden>✕</button><input type="file" id="pimg" accept="image/*" hidden></div>
   <div class="f">
    <label class="w"><small data-i="code"></small><div class="row" style="margin:0"><input id="pc"><button id="pscan">📷</button><button id="pphoto">🖼</button><button id="pnfc">📡</button></div></label>
    <label class="w"><small data-i="name"></small><input id="pn"></label>
@@ -98,11 +103,19 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-ra
 </section>
 
 <section id="v-debts" hidden>
- <div class="card"><div class="tr"><span data-i="owed"></span><b class="big" id="owedT"></b></div>
-  <div class="f"><label class="w"><small data-i="cust"></small><input id="dn" list="dnames" autocomplete="off"><datalist id="dnames"></datalist></label>
-   <label><small data-i="amt"></small><input id="da" type="number" inputmode="decimal" min="0"></label><label><small data-i="dnote"></small><input id="dnt"></label></div>
-  <button id="dadd" class="pri" data-i="adddebt"></button><button id="dprod" data-i="dprod"></button></div>
- <div class="card" id="dl"></div>
+ <div id="dmain">
+  <div class="card">
+   <div class="tr" style="margin-top:0"><span data-i="owed"></span><b class="big" id="owedT"></b></div>
+   <div class="tr"><span data-i="expp"></span><b id="owedP" style="color:var(--ac)"></b></div>
+   <div class="tr" style="margin-bottom:0"><span data-i="earnp"></span><b id="earnP"></b></div></div>
+  <input id="dsr" data-p="dsearch" autocomplete="off" style="margin-bottom:10px">
+  <div class="card" id="dl"></div>
+  <div class="card"><b data-i="newdebt"></b>
+   <div class="f" style="margin-top:8px"><label class="w"><small data-i="cust"></small><input id="dn" list="dnames" autocomplete="off"><datalist id="dnames"></datalist></label>
+    <label><small data-i="amt"></small><input id="da" type="number" inputmode="decimal" min="0"></label><label><small data-i="dnote"></small><input id="dnt"></label></div>
+   <div class="row" style="margin:0"><button id="dadd" class="pri" data-i="adddebt"></button><button id="dprod" data-i="dprod"></button></div></div>
+ </div>
+ <div id="dprof" hidden></div>
 </section>
 
 <section id="v-cash" hidden>
@@ -118,7 +131,7 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-ra
 
 <section id="v-buy" hidden>
  <div class="card"><b data-i="buyt"></b>
-  <input id="bq" data-p="psearch" style="margin-top:8px" autocomplete="off"><div id="bres" class="plist" style="margin:8px 0"></div>
+  <input id="bq" data-p="psearch" style="margin-top:8px" autocomplete="off"><div id="bresl" class="plist" style="margin:8px 0"></div>
   <div id="bsel" hidden>
    <div class="tr"><b id="bname"></b><button id="bclr2">✕</button></div>
    <div class="f"><label><small data-i="unitl"></small><select id="bu"></select></label><label><small data-i="qtyin"></small><input id="bn" type="number" inputmode="decimal" min="0"></label>
@@ -192,6 +205,7 @@ manyc:['Add many card values (separate with commas)','چەندین بەهای ک
 catp:['Profit by category','قازانج بەپێی پۆل'],nocat:['No category','بێ پۆل'],cpend:['Sold on credit (counted once paid)','فرۆشراو بە قەرز (دوای پارەدان دەژمێردرێت)'],
 keeptot:['Keep the same total (adjust the weight)','هەمان کۆ بهێڵەرەوە (کێش بگۆڕە)'],divt:['Price of a pack / carton → price per piece','نرخی پاکەت / کارتۆن ← نرخی هەر دانەیەک'],divc:['Cost of the whole unit','نرخی کڕینی هەموو یەکەکە'],divp:['Selling price of the whole unit','نرخی فرۆشتنی هەموو یەکەکە'],divgo:['÷ Divide into pieces','÷ دابەشکردن بۆ دانە'],
 debtamt:['Debt','قەرز'],paidsf:['Paid so far','تا ئێستا دراوە'],full:['Full','هەمووی'],
+expp:['Profit when all debts are paid','قازانج کاتێک هەموو قەرزەکان دەدرێن'],earnp:['Profit already received from debts','قازانجی وەرگیراو لە قەرزەکان'],dsearch:['Search customers','بگەڕێ بۆ کڕیار'],newdebt:['New debt','قەرزی نوێ'],phone:['Phone','ژمارەی مۆبایل'],manual:['Manual debt','قەرزی دەستی'],ipic:['🖼 Item picture','🖼 وێنەی کاڵا'],
 debts:['Debts','قەرزەکان'],cash:['Cash','قاسە'],cred:['On credit','بە قەرز'],cust:['Customer name','ناوی کڕیار'],dnote:['Note (optional)','تێبینی (ئارەزوومەندانە)'],adddebt:['Add debt','زیادکردنی قەرز'],owed:['Total owed','کۆی قەرزەکان'],rem:['Remaining','ماوە'],dpay:['Pay','پارەدان'],amt:['Amount','بڕ'],settled:['Paid','پێدراوەتەوە'],
 exp:['Expenses','خەرجی'],ecat:['Category','جۆر'],rent:['Rent','کرێ'],elec:['Electricity','کارەبا'],wage:['Wages','مووچە'],other:['Other','تر'],addexp:['Add expense','زیادکردنی خەرجی'],net:['Net profit','قازانجی پاک'],
 dayclose:['Daily cash closing','داخستنی ڕۆژانەی قاسە'],opencash:['Opening cash','پارەی سەرەتای قاسە'],cashsales:['Cash sales','فرۆشتنی کاش'],debtin:['Debt payments received','قەرزی وەرگیراو'],expected:['Expected in drawer','پێویستە لە قاسە هەبێت'],counted:['Counted cash','پارەی ژمێردراو'],diff:['Difference','جیاوازی'],closeday:['Close the day','داخستنی ڕۆژ'],history:['Previous closings','داخستنەکانی پێشوو'],
@@ -228,19 +242,19 @@ let lang=ls('cashier-lang')||'en';const t=k=>L[k][lang==='ku'?1:0];
 const blank=()=>({cur:'IQD',store:'My Shop',products:[],sales:[],since:new Date().toISOString(),debts:[],exp:[],closes:[],u:0});
 let db=blank(),cart=[],sc=null,last='',lastT=0,cdb=null,cur='sell',per='t',gb='d',selCat='',conn=null,peer=null,pairCode=ls('cashier-pair')||'',role=+(ls('cashier-role')||0),ip=null,nfcAbort=null,bkLast=0,bkFolder=null;
 const cats=()=>db.cats||(db.cats=['c_cig','c_hookah','c_drink','c_snack','c_other']),catName=c=>L[c]?t(c):c;
-const lite=()=>({products:db.products,store:db.store,cur:db.cur,since:db.since,del:db.del||[],debts:db.debts||[],exp:db.exp||[],closes:db.closes||[],cats:cats(),rc:rcd(),buyp:db.buyp||[],u:db.u});
+const lite=()=>({products:db.products,store:db.store,cur:db.cur,since:db.since,del:db.del||[],debts:db.debts||[],exp:db.exp||[],closes:db.closes||[],cats:cats(),rc:rcd(),buyp:db.buyp||[],cprof:db.cprof||{},u:db.u});
 function peerSend(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
 try{const r=ls('cashier-v1');if(r)db=Object.assign(blank(),JSON.parse(r))}catch(e){}
 if(db.sales.length&&db.since>db.sales[0].t)db.since=db.sales[0].t;
 const saveL=()=>ls('cashier-v1',JSON.stringify(db));
-function push(){db.u=Date.now();saveL();peerSend({k:'meta',db:lite()});if(cdb)cdb.doc('shop/main').set({products:db.products,store:db.store,cur:db.cur,since:db.since,del:db.del||[],debts:db.debts||[],exp:db.exp||[],closes:db.closes||[],cats:cats(),rc:rcd(),buyp:db.buyp||[],u:db.u}).catch(()=>chip(false))}
+function push(){db.u=Date.now();saveL();peerSend({k:'meta',db:lite()});if(cdb)cdb.doc('shop/main').set({products:db.products,store:db.store,cur:db.cur,since:db.since,del:db.del||[],debts:db.debts||[],exp:db.exp||[],closes:db.closes||[],cats:cats(),rc:rcd(),buyp:db.buyp||[],cprof:db.cprof||{},u:db.u}).catch(()=>chip(false))}
 const n2=v=>(+v||0).toLocaleString('en-US',{maximumFractionDigits:2}),money=v=>n2(v)+' '+db.cur;
 const fr={.25:'¼',.5:'½',.75:'¾'},fq=(q,w)=>w?(fr[q]?fr[q]+' '+t('kg'):q<1?Math.round(q*1000)+' '+t('g'):n2(q)+' '+t('kg')):q;
 function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},90)}catch(e){}}
 const modal=h=>{$('#mb').innerHTML=h;$('#md').hidden=false},closeM=()=>$('#md').hidden=true;
 $('#md').onclick=e=>{if(e.target.id==='md')closeM()};
-function chip(){const lk=conn&&conn.open;$('#sync').textContent=(lk||cdb?'● ':'○ ')+t(lk?'linked':cdb?'synced':'local')+' · v7'}
+function chip(){const lk=conn&&conn.open;$('#sync').textContent=(lk||cdb?'● ':'○ ')+t(lk?'linked':cdb?'synced':'local')+' · v4.0'}
 
 /* language */
 function applyLang(){const k=lang==='ku';document.documentElement.dir=k?'rtl':'ltr';document.documentElement.lang=k?'ckb':'en';
@@ -288,12 +302,22 @@ const CI={c_cig:'🚬',c_hookah:'💨',c_drink:'🥤',c_snack:'🍿',c_other:'�
 function chipList(){const u=cats().filter(c=>db.products.some(p=>p.cat===c)),top=db.sales.length>0,rcn=rcd().cards.length>0;
  return [['','🗂 '+t('allc')],...(top?[['*top','⭐ '+t('topn')]]:[]),...(rcn?[['*rc','📱 '+t('rc')]]:[]),...u.map(c=>[c,(CI[c]||'🏷')+' '+catName(c)])]}
 function rChips(){const L2=chipList();if(selCat&&!L2.some(x=>x[0]===selCat))selCat='';
- $('#chips').hidden=L2.length<2;$('#chips').innerHTML=L2.map(([k,n])=>`<button data-c="${esc(k)}" class="${selCat===k?'on':''}">${esc(n)}</button>`).join('')}
+ $('#chips').hidden=L2.length<2;$('#chips').innerHTML=L2.map(([k,n])=>`<button data-c="${esc(k)}" class="${(selCat==='*top'?'*top':chipOn)===k?'on':''}">${esc(n)}</button>`).join('')}
+const IMG={};let chipOn='';
+const th=id=>IMG[id]?`<img class="th" src="${IMG[id]}">`:'',thb=id=>IMG[id]?`<img class="thb" src="${IMG[id]}">`:'';
+const pbtn=p=>`<button class="pb" data-id="${p.id}">${thb(p.id)}<span>${esc(p.name)}</span><small>${unitTxt(p)}${stTxt(p)}</small></button>`;
+const cbtn=o=>`<button class="pb" data-rcid="${o.c.id}"><span>${esc(o.v.name)} ${n2(o.c.face)}</span><small>${money(o.c.price)}</small></button>`;
+const gh=(id,tt,n)=>`<div class="gh" id="${id}"><span>${tt}</span><small>${n}</small></div>`;
 function rList(){rLow();rChips();const q=$('#q').value.trim().toLowerCase();
- let src=db.products.slice().sort(byName);if(selCat==='*top'){const m=soldMap();src=src.filter(p=>m[p.id]).sort((a,b)=>m[b.id]-m[a.id]).slice(0,12)}
- const l=selCat==='*rc'?[]:src.filter(p=>(!selCat||selCat==='*top'||p.cat===selCat)&&(!q||p.name.toLowerCase().includes(q)||p.code.includes(q))).slice(0,60);
- const cs=(selCat==='*rc'||q)?rcd().cards.map(c=>({c,v:rcd().provs.find(x=>x.id===c.pid)})).filter(o=>o.v&&(!q||(o.v.name+' '+o.c.face).toLowerCase().includes(q))).sort((a,b)=>a.v.name.localeCompare(b.v.name)||a.c.face-b.c.face):[];
- const h=l.map(p=>`<button class="pb" data-id="${p.id}"><span>${esc(p.name)}</span><small>${unitTxt(p)}${stTxt(p)}</small></button>`).join('')+cs.map(o=>`<button class="pb" data-rcid="${o.c.id}"><span>${esc(o.v.name)} ${n2(o.c.face)}</span><small>${money(o.c.price)}</small></button>`).join('');
+ const mt=p=>!q||p.name.toLowerCase().includes(q)||p.code.includes(q);
+ const cards=()=>rcd().cards.map(c=>({c,v:rcd().provs.find(x=>x.id===c.pid)})).filter(o=>o.v&&(!q||(o.v.name+' '+o.c.face).toLowerCase().includes(q))).sort((a,b)=>a.v.name.localeCompare(b.v.name)||a.c.face-b.c.face);
+ let h='';
+ if(q){h=db.products.filter(mt).slice().sort(byName).slice(0,40).map(pbtn).join('')+cards().map(cbtn).join('')}
+ else if(selCat==='*top'){const m=soldMap();h=db.products.filter(p=>m[p.id]).sort((a,b)=>m[b.id]-m[a.id]).slice(0,12).map(pbtn).join('')}
+ else{const by={};db.products.slice().sort(byName).forEach(p=>{const k=cats().includes(p.cat)?p.cat:'';(by[k]=by[k]||[]).push(p)});
+  cats().forEach((c,i)=>{if(by[c])h+=gh('cg'+i,(CI[c]||'🏷')+' '+catName(c),by[c].length)+by[c].map(pbtn).join('')});
+  if(by[''])h+=gh('cg_',t('nocat'),by[''].length)+by[''].map(pbtn).join('');
+  const cs=cards();if(cs.length)h+=gh('cg_rc','📱 '+t('rc'),cs.length)+cs.map(cbtn).join('')}
  const tgt=q?$('#sres'):$('#list');$('#sres').hidden=!q;$('#sB').hidden=!!q;tgt.innerHTML=h||`<p class="mu">${t('nop')}</p>`}
 const listClick=e=>{const b=e.target.closest('.pb');if(!b)return;if(b.dataset.rcid)rcAdd(rcd().cards.find(c=>c.id==b.dataset.rcid));else pick(db.products.find(p=>p.id==b.dataset.id));if($('#q').value){$('#q').value='';rList()}};
 $('#list').onclick=$('#sres').onclick=listClick;
@@ -330,17 +354,17 @@ function receipt(s,canDel){modal(`<div id="rcp"><h3 style="margin:0">${esc(db.st
 function plab(){const w=$('#pw').checked;$('#lc').textContent=t(w?'costkg':'cost');$('#lp').textContent=t(w?'pricekg':'price')}
 $('#pw').onchange=plab;
 function rProd(){$('#plist').innerHTML=prodsSorted().map(p=>{const m=p.price>0&&p.cost>0?' · '+t('margin')+' '+Math.round((p.price-p.cost)/p.price*100)+'%':'';
- return `<div class="ln"><div>${esc(p.name)}<small>${p.cat?esc(catName(p.cat))+' · ':''}${esc(p.code)||t('nocode')} · ${t('cost')} ${n2(p.cost)} → ${unitTxt(p)}${m}${p.pk>1?' · '+p.pk+'/'+t('pack'):''}${p.cn>1?' · '+p.cn+'/'+t('ctn'):''}</small><small>${stTxt(p).slice(3)||t('notr')}</small></div><button data-a="s" data-id="${p.id}">${t('restock')}</button><button data-a="e" data-id="${p.id}">${t('edit')}</button><button class="x" data-a="r" data-id="${p.id}">✕</button></div>`}).join('')||`<p class="mu">${t('nop')}</p>`}
+ return `<div class="ln"><div>${th(p.id)}${esc(p.name)}<small>${p.cat?esc(catName(p.cat))+' · ':''}${esc(p.code)||t('nocode')} · ${t('cost')} ${n2(p.cost)} → ${unitTxt(p)}${m}${p.pk>1?' · '+p.pk+'/'+t('pack'):''}${p.cn>1?' · '+p.cn+'/'+t('ctn'):''}</small><small>${stTxt(p).slice(3)||t('notr')}</small></div><button data-a="s" data-id="${p.id}">${t('restock')}</button><button data-a="e" data-id="${p.id}">${t('edit')}</button><button class="x" data-a="r" data-id="${p.id}">✕</button></div>`}).join('')||`<p class="mu">${t('nop')}</p>`}
 $('#plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=db.products.find(x=>x.id==b.dataset.id);if(!p)return;
  if(b.dataset.a==='s')return restock(p);
- if(b.dataset.a==='e'){$('#pid').value=p.id;$('#pc').value=p.code;$('#pn').value=p.name;$('#pk').value=p.cost||'';$('#pp').value=p.price;$('#ps').value=p.stock;$('#pm').value=p.min||'';$('#pcn').value=p.cn||'';$('#ppk').value=p.pk||'';pdivUp();fillCats();$('#pcat').value=p.cat||'';$('#pw').checked=!!p.w;plab();scrollTo(0,0)}
- else if(b.dataset.sure){db.products=db.products.filter(x=>x!==p);push();rProd()}else{b.dataset.sure=1;b.textContent=t('sure')}};
+ if(b.dataset.a==='e'){$('#pid').value=p.id;$('#pc').value=p.code;$('#pn').value=p.name;$('#pk').value=p.cost||'';$('#pp').value=p.price;$('#ps').value=p.stock;$('#pm').value=p.min||'';$('#pcn').value=p.cn||'';$('#ppk').value=p.pk||'';pdivUp();imgShow(p.id);fillCats();$('#pcat').value=p.cat||'';$('#pw').checked=!!p.w;plab();scrollTo(0,0)}
+ else if(b.dataset.sure){db.products=db.products.filter(x=>x!==p);delete IMG[p.id];idbDel('img:'+p.id);push();rProd()}else{b.dataset.sure=1;b.textContent=t('sure')}};
 $('#pscan').onclick=()=>startScan(fillCode,true);
-const pclr=()=>{['#pid','#pc','#pn','#pk','#pp','#ps','#pm','#pcn','#ppk'].forEach(s=>$(s).value='');$('#pw').checked=false;$('#pcat').value='';plab();pdivUp()};$('#pclr').onclick=pclr;
+const pclr=()=>{['#pid','#pc','#pn','#pk','#pp','#ps','#pm','#pcn','#ppk'].forEach(s=>$(s).value='');$('#pw').checked=false;$('#pcat').value='';plab();pdivUp();imgReset()};$('#pclr').onclick=pclr;
 $('#psave').onclick=()=>{const n=$('#pn').value.trim(),price=parseFloat($('#pp').value);if(!n||isNaN(price))return toast(t('np'));
  const code=$('#pc').value.trim(),st=$('#ps').value.trim();
  let p=db.products.find(x=>x.id==$('#pid').value)||(code&&db.products.find(x=>x.code===code));if(!p){p={id:Date.now()};db.products.push(p)}
- Object.assign(p,{code,name:n,price,cost:parseFloat($('#pk').value)||0,w:$('#pw').checked,min:parseFloat($('#pm').value)||0,cn:parseFloat($('#pcn').value)||0,pk:parseFloat($('#ppk').value)||0,cat:$('#pcat').value,stock:st===''?'':+st});push();pclr();rProd();toast(t('saved'))};
+ Object.assign(p,{code,name:n,price,cost:parseFloat($('#pk').value)||0,w:$('#pw').checked,min:parseFloat($('#pm').value)||0,cn:parseFloat($('#pcn').value)||0,pk:parseFloat($('#ppk').value)||0,cat:$('#pcat').value,stock:st===''?'':+st});imgSave(p);push();pclr();rProd();toast(t('saved'))};
 
 /* records */
 function from(){const n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate());if(per==='w')s.setDate(s.getDate()-6);if(per==='m')s.setDate(1);if(per==='p'){s.setDate(1);s.setMonth(s.getMonth()-1)}return per==='a'?0:+s}
@@ -390,18 +414,44 @@ $('#wipe').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textCont
 /* ---- debts ---- */
 const owedOf=d=>d.amt-(d.pays||[]).reduce((a,p)=>a+p.a,0);
 const fillNames=()=>{$('#dnames').innerHTML=[...new Set((db.debts||[]).map(d=>d.name))].map(n=>`<option value="${esc(n)}">`).join('')};
-function rDebts(){const l=db.debts||[];fillNames();$('#owedT').textContent=money(l.reduce((a,d)=>a+Math.max(0,owedOf(d)),0));
- $('#dl').innerHTML=l.slice().reverse().sort((a,b)=>(owedOf(b)>0)-(owedOf(a)>0)).map(d=>{const r=owedOf(d),pays=d.pays||[],paid=d.amt-r;
-  return `<div class="dbt" style="${r>0?'':'opacity:.6'}"><div class="ln" style="border:0;padding:0"><div><b>${esc(d.name)}</b><small>${new Date(d.t).toLocaleString()}${d.note?' · '+esc(d.note):''}</small>${d.items?`<small>${d.items.map(i=>esc(i.n)+' ×'+fq(i.q,i.w)).join(', ')}</small>`:''}</div><div class="lt">${r>0?money(r):'✓ '+t('settled')}</div>${r>0?`<button data-a="p" data-id="${d.id}">${t('dpay')}</button>`:'<span></span>'}<button class="x" data-a="r" data-id="${d.id}">✕</button></div>
-  <div class="r"><small>${t('debtamt')}: ${money(d.amt)} · ${t('paidsf')}: ${money(paid)}</small></div>${pays.map(p=>`<div class="r"><small>✔ ${new Date(p.t).toLocaleString()}</small><small>${money(p.a)}</small></div>`).join('')}</div>`}).join('')||'<p class="mu">—</p>'}
+let dcur='';
+const dKey=n=>String(n||'').trim().toLowerCase();
+function dRatio(d){const x=db.sales.find(y=>y.id===d.id&&y.cust);return x&&x.total>0?(x.total-(x.cost||0))/x.total:0}
+const spf=v=>priv()?money(v):'🔒';
+function profiles(){const m={};(db.debts||[]).forEach(d=>{const k=dKey(d.name),o=m[k]||(m[k]={k,name:String(d.name).trim(),debts:[],amt:0,rem:0,expP:0,earnP:0,last:''}),r=Math.max(0,owedOf(d)),ra=dRatio(d);
+ o.debts.push(d);o.amt+=d.amt;o.rem+=r;o.expP+=r*ra;o.earnP+=(d.amt-r)*ra;const lt=[d.t,...(d.pays||[]).map(p=>p.t)].sort().pop();if(lt>o.last)o.last=lt});return m}
+function rDebts(){fillNames();const m=profiles(),all=Object.values(m);
+ $('#owedT').textContent=money(all.reduce((a,o)=>a+o.rem,0));$('#owedP').textContent=spf(all.reduce((a,o)=>a+o.expP,0));$('#earnP').textContent=spf(all.reduce((a,o)=>a+o.earnP,0));
+ if(dcur&&!m[dcur])dcur='';$('#dmain').hidden=!!dcur;$('#dprof').hidden=!dcur;
+ if(dcur)return rProf(m[dcur]);
+ const q=($('#dsr').value||'').trim().toLowerCase(),cp=db.cprof||{};
+ $('#dl').innerHTML=all.filter(o=>!q||o.name.toLowerCase().includes(q)||((cp[o.k]||{}).phone||'').includes(q)).sort((a,b)=>(b.rem>0)-(a.rem>0)||b.last.localeCompare(a.last)).map(o=>`<div class="ln prow" data-pn="${esc(o.k)}" style="grid-template-columns:auto 1fr auto;cursor:pointer;opacity:${o.rem>0?1:.6}"><div class="av">${esc(o.name.slice(0,1).toUpperCase())}</div><div><b>${esc(o.name)}</b><small>${o.debts.length} · ${new Date(o.last).toLocaleDateString()}</small></div><div class="lt">${o.rem>0?money(o.rem):'✓ '+t('settled')}<small>${o.rem>0&&o.expP>0?'+ '+spf(o.expP):''}</small></div></div>`).join('')||'<p class="mu">—</p>'}
+function debtHtml(d){const r=Math.max(0,owedOf(d)),pays=d.pays||[],ra=dRatio(d);
+ return `<div class="dbt" style="${r>0?'':'opacity:.65'}"><div class="ln" style="border:0;padding:0"><div><b>${new Date(d.t).toLocaleString()}</b>${d.note?`<small>${esc(d.note)}</small>`:''}${d.items?`<small>${d.items.map(i=>esc(i.n)+' ×'+fq(i.q,i.w)).join(', ')}</small>`:''}</div><div class="lt">${r>0?money(r):'✓ '+t('settled')}</div>${r>0?`<button data-a="p" data-id="${d.id}">${t('dpay')}</button>`:'<span></span>'}<button class="x" data-a="r" data-id="${d.id}">✕</button></div>
+ <div class="r"><small>${t('debtamt')}: ${money(d.amt)}${ra>0&&r>0?' · '+t('profit')+': '+spf(r*ra):''}</small></div>${pays.map(p=>`<div class="r"><small>✔ ${new Date(p.t).toLocaleString()}</small><small>${money(p.a)}${ra>0?' · '+t('profit')+' '+spf(p.a*ra):''}</small></div>`).join('')}</div>`}
+function rProf(o){const cp=(db.cprof||{})[o.k]||{},paid=o.amt-o.rem;
+ $('#dprof').innerHTML=`<div class="card"><div class="tr" style="margin:0"><button id="pback">←</button><b class="big">${esc(o.name)}</b><span></span></div>
+ <label style="display:block;margin-top:10px"><small>${t('phone')}</small><input id="pph" value="${esc(cp.phone||'')}" inputmode="tel" style="direction:ltr"></label>
+ <div class="r" style="margin-top:10px"><span>${t('debtamt')}</span><b>${money(o.amt)}</b></div><div class="r"><span>${t('paidsf')}</span><b>${money(paid)}</b></div><div class="r"><span>${t('rem')}</span><b>${money(o.rem)}</b></div>
+ <div class="r"><span>${t('expp')}</span><b style="color:var(--ac)">${spf(o.expP)}</b></div><div class="r"><span>${t('earnp')}</span><b>${spf(o.earnP)}</b></div>
+ <div class="row" style="margin:12px 0 0;flex-wrap:wrap"><button class="pri" id="ppay"${o.rem>0?'':' disabled'}>${t('dpay')}</button><button id="pprod">${t('dprod')}</button><button id="pman">${t('manual')}</button></div></div>
+ <div class="card" id="pdebts">${o.debts.slice().sort((a,b)=>b.t.localeCompare(a.t)).map(debtHtml).join('')}</div>`;
+ $('#pback').onclick=()=>{dcur='';rDebts()};
+ $('#pph').onchange=e=>{db.cprof=db.cprof||{};db.cprof[o.k]=Object.assign(db.cprof[o.k]||{},{phone:e.target.value.trim()});push()};
+ $('#ppay').onclick=()=>payModal(o.rem,esc(o.name),a=>{let left=a;const now=new Date().toISOString();o.debts.slice().sort((x,y)=>x.t.localeCompare(y.t)).forEach(d=>{if(left<=0.0001)return;const r=owedOf(d);if(r<=0)return;const x=Math.min(r,left);(d.pays=d.pays||[]).push({t:now,a:+x.toFixed(2)});left-=x})});
+ $('#pprod').onclick=()=>debtPick(o.name);$('#pman').onclick=()=>manualDebt(o.name);$('#pdebts').onclick=debtClick}
 $('#dadd').onclick=()=>{const n=$('#dn').value.trim(),a=parseFloat($('#da').value);if(!n||!(a>0))return toast(t('np2'));
  (db.debts=db.debts||[]).push({id:Date.now(),name:n,amt:a,t:new Date().toISOString(),note:$('#dnt').value.trim(),pays:[]});push();$('#dn').value=$('#da').value=$('#dnt').value='';rDebts()};
-$('#dl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=(db.debts||[]).find(x=>x.id==b.dataset.id);if(!d)return;
- if(b.dataset.a==='r'){if(b.dataset.sure){db.debts=db.debts.filter(x=>x!==d);push();rDebts()}else{b.dataset.sure=1;b.textContent=t('sure')}return}
- const rem=owedOf(d);
- modal(`<h3 style="margin:0">${esc(d.name)}</h3><small>${t('debtamt')}: ${money(d.amt)} · ${t('rem')}: ${money(rem)}</small><label style="display:block;margin-top:10px"><small>${t('amt')}</small><input id="pa" type="number" inputmode="decimal" value="${rem}"></label><div class="row" style="margin:8px 0 0"><button data-q="2">½</button><button data-q="1">${t('full')}</button></div><div class="row" style="margin:12px 0 0"><button class="pri" id="pdo">${t('dpay')}</button><button onclick="closeM()">${t('cancel')}</button></div>`);
+$('#dl').onclick=e=>{const r=e.target.closest('[data-pn]');if(r){dcur=r.dataset.pn;rDebts();scrollTo(0,0)}};
+$('#dsr').oninput=rDebts;
+function payModal(rem,title,apply){modal(`<h3 style="margin:0">${title}</h3><small>${t('rem')}: ${money(rem)}</small><label style="display:block;margin-top:10px"><small>${t('amt')}</small><input id="pa" type="number" inputmode="decimal" value="${rem}"></label><div class="row" style="margin:8px 0 0"><button data-q="2">½</button><button data-q="1">${t('full')}</button></div><div class="row" style="margin:12px 0 0"><button class="pri" id="pdo">${t('dpay')}</button><button onclick="closeM()">${t('cancel')}</button></div>`);
  $('#mb').onclick=ev=>{const q=ev.target.closest('button[data-q]');if(q)$('#pa').value=+(rem/+q.dataset.q).toFixed(2)};
- $('#pdo').onclick=()=>{const a=Math.min(parseFloat($('#pa').value)||0,rem);if(a<=0)return;(d.pays=d.pays||[]).push({t:new Date().toISOString(),a});push();closeM();rDebts();rTop()}};
+ $('#pdo').onclick=()=>{const a=Math.min(parseFloat($('#pa').value)||0,rem);if(a<=0)return;apply(a);push();closeM();rDebts();rTop()}}
+function debtClick(e){const b=e.target.closest('button');if(!b)return;const d=(db.debts||[]).find(x=>x.id==b.dataset.id);if(!d)return;
+ if(b.dataset.a==='r'){if(b.dataset.sure){db.debts=db.debts.filter(x=>x!==d);push();rDebts()}else{b.dataset.sure=1;b.textContent=t('sure')}return}
+ payModal(owedOf(d),esc(d.name),a=>{(d.pays=d.pays||[]).push({t:new Date().toISOString(),a})})}
+function manualDebt(name){modal(`<h3 style="margin:0">${esc(name)}</h3><div class="f" style="margin-top:10px"><label><small>${t('amt')}</small><input id="ma" type="number" inputmode="decimal" min="0"></label><label><small>${t('dnote')}</small><input id="mn"></label></div><div class="row" style="margin:12px 0 0"><button class="pri" id="mok">${t('go')}</button><button onclick="closeM()">${t('cancel')}</button></div>`);
+ $('#mok').onclick=()=>{const a=parseFloat($('#ma').value);if(!(a>0))return toast(t('np2'));(db.debts=db.debts||[]).push({id:Date.now(),name,amt:a,t:new Date().toISOString(),note:$('#mn').value.trim(),pays:[]});push();closeM();rDebts()}}
 $('#cred').onclick=()=>{if(!cart.length)return toast(t('empty'));fillNames();
  modal(`<p>${t('cust')}</p><input id="cn" list="dnames" autocomplete="off"><div class="row" style="margin:12px 0 0"><button class="pri" id="cok">${t('go')}</button><button onclick="closeM()">${t('cancel')}</button></div>`);
  $('#cok').onclick=()=>{const n=$('#cn').value.trim();if(!n)return toast(t('np2'));closeM();checkout(true,n)}};
@@ -448,7 +498,10 @@ $('#set-pin').onchange=e=>{ls('cashier-pin',e.target.value.trim());toast(t('pins
 
 /* ---- categories ---- */
 function fillCats(){const v=$('#pcat').value;$('#pcat').innerHTML='<option value="">—</option>'+cats().map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join('');$('#pcat').value=v}
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){selCat=b.dataset.c;rList()}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;
+ if(k==='*top'){selCat=selCat==='*top'?'':'*top';chipOn='';rList();return}
+ selCat='';chipOn=k;rList();const el=k===''?null:document.getElementById(k==='*rc'?'cg_rc':'cg'+cats().indexOf(k));
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})};
 $('#acat').onclick=catManage;
 $('#gb').onclick=e=>{const b=e.target.closest('button');if(b){gb=b.dataset.k;rSales()}};
 
@@ -486,7 +539,7 @@ function onPeer(m){try{
  if(m.k==='scan')return onRemoteScan(m.code);
  if(m.k==='sale')return addSale(m.s);
  const d=m.db;if(!d)return;if(m.sales)m.sales.forEach(addSale);
- if((d.u||0)>(db.u||0)){db.products=d.products||[];db.store=d.store||db.store;db.cur=d.cur||db.cur;db.since=d.since||db.since;if(d.debts)db.debts=d.debts;if(d.exp)db.exp=d.exp;if(d.closes)db.closes=d.closes;if(d.cats)db.cats=d.cats;if(d.rc)db.rc=d.rc;if(d.buyp)db.buyp=d.buyp;db.u=d.u}
+ if((d.u||0)>(db.u||0)){db.products=d.products||[];db.store=d.store||db.store;db.cur=d.cur||db.cur;db.since=d.since||db.since;if(d.debts)db.debts=d.debts;if(d.exp)db.exp=d.exp;if(d.closes)db.closes=d.closes;if(d.cats)db.cats=d.cats;if(d.rc)db.rc=d.rc;if(d.buyp)db.buyp=d.buyp;if(d.cprof)db.cprof=d.cprof;db.u=d.u}
  db.del=[...new Set([...(db.del||[]),...(d.del||[])])];db.sales=db.sales.filter(x=>!db.del.includes(x.id));saveL();refresh();
  if(m.k==='full'&&(db.u||0)>(d.u||0))peerSend({k:'meta',db:lite()})}catch(e){}}
 function onRemoteScan(code){const p=db.products.find(x=>x.code===code),e=$('#pcard');beep();
@@ -550,9 +603,9 @@ async function nfcWrite(code){if(!('NDEFReader' in window))return toast(t('nonfc
 $('#pnfcw').onclick=()=>{let c=$('#pc').value.trim();if(!c){c=ean();$('#pc').value=c}nfcWrite(c)};
 
 /* ---- add products to a debt ---- */
-function debtPick(){const tmp=[];let ds='';
+function debtPick(nm){const tmp=[];let ds='';
  modal(`<input id="dpn" list="dnames" placeholder="${t('cust')}" autocomplete="off"><input id="dps" placeholder="${t('psearch')}" style="margin-top:8px"><div id="dpc" class="chipgrid" style="margin-top:8px"></div><div id="dpl" style="max-height:26vh;overflow:auto;margin:8px 0"></div><div id="dpt"></div><div class="row" style="margin:10px 0 0"><button class="pri" id="dpok">${t('adddebt')}</button><button onclick="closeM()">${t('cancel')}</button></div>`);
- fillNames();
+ fillNames();$('#dpn').value=nm||'';
  const draw=()=>{const q=$('#dps').value.trim().toLowerCase();
   $('#dpc').innerHTML=chipList().filter(x=>x[0]!=='*top').map(([k,n])=>`<button data-c="${esc(k)}" class="${ds===k?'on':''}">${esc(n)}</button>`).join('');
   const cs=(ds===''||ds==='*rc')?rcd().cards.map(c=>({c,v:rcd().provs.find(x=>x.id===c.pid)})).filter(o=>o.v&&(!q||(o.v.name+' '+o.c.face).toLowerCase().includes(q))):[];
@@ -569,7 +622,7 @@ function debtPick(){const tmp=[];let ds='';
  $('#dpt').onclick=e=>{const b=e.target.closest('button[data-x]');if(b){tmp.splice(+b.dataset.x,1);draw()}};
  $('#dpok').onclick=()=>{const n=$('#dpn').value.trim();if(!n||!tmp.length)return toast(t('np2'));closeM();
   const sv=cart,sd=$('#disc').value,sp=$('#paid').value;cart=tmp;$('#disc').value='';checkout(true,n);cart=sv;$('#disc').value=sd;$('#paid').value=sp;rCart();rDebts()}}
-$('#dprod').onclick=debtPick;
+$('#dprod').onclick=()=>debtPick();
 
 /* ---- recharge cards, QuickPay / FastPay ---- */
 const rcd=()=>{const Z=db.rc||(db.rc={plats:['QuickPay','FastPay'],provs:[{id:1,name:'Korek',plat:'QuickPay',buy:100},{id:2,name:'Zain',plat:'QuickPay',buy:100},{id:3,name:'Asiacell',plat:'QuickPay',buy:100},{id:4,name:'Zawa',plat:'QuickPay',buy:100},{id:5,name:'FTTH',plat:'FastPay',buy:100},{id:6,name:'Fastlink',plat:'FastPay',buy:100}],cards:[],buys:[]});
@@ -684,12 +737,12 @@ function bTot(){if(!bSel)return;const f=+$('#bu').value||1;$('#btot').textConten
 function bPick(p){bSel=p;const U=unitsOf(p),d=U[U.length-1][0];$('#bname').textContent=p.name;$('#bu').innerHTML=U.map(([f,n])=>`<option value="${f}"${f===d?' selected':''}>${n}${f>1?' ('+f+' '+t('pcs')+')':''}</option>`).join('');
  $('#bc').value=p.cost?+(p.cost*d).toFixed(2):'';$('#bn').value='';$('#bd').value=new Date().toLocaleDateString();bTot();rBuy()}
 function rBuy(){const q=$('#bq').value.trim().toLowerCase();$('#bsel').hidden=!bSel;$('#bq').hidden=!!bSel;
- $('#bres').innerHTML=bSel?'':(db.products.filter(p=>!q||p.name.toLowerCase().includes(q)||p.code.includes(q)).slice().sort(byName).slice(0,30).map(p=>`<button class="pb" data-id="${p.id}"><span>${esc(p.name)}</span><small>${t('cost')} ${n2(p.cost)}</small></button>`).join('')||`<p class="mu">${t('nop')}</p>`);
+ $('#bresl').innerHTML=bSel?'':(db.products.filter(p=>!q||p.name.toLowerCase().includes(q)||p.code.includes(q)).slice().sort(byName).slice(0,30).map(p=>`<button class="pb" data-id="${p.id}"><span>${esc(p.name)}</span><small>${t('cost')} ${n2(p.cost)}</small></button>`).join('')||`<p class="mu">${t('nop')}</p>`);
  const bp=db.buyp||[],mm={};bp.forEach(b=>{const k=b.t.slice(0,7);mm[k]=(mm[k]||0)+b.q*b.c});
  $('#bmt').innerHTML=Object.entries(mm).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12).map(([k,v])=>`<div class="r"><b>${k.slice(5)}/${k.slice(2,4)}</b><span>${money(v)}</span></div>`).join('')||'<p class="mu">—</p>';
  $('#bl').innerHTML=bp.slice().sort((a,b)=>b.t.localeCompare(a.t)).slice(0,40).map(b=>`<div class="ln" style="grid-template-columns:1fr auto auto"><div>${esc(b.n)} ×${fq(b.q,b.w)}<small>${new Date(b.t).toLocaleDateString()} · ${money(b.c)}${b.w?' / '+t('kg'):''}${b.sup?' · '+esc(b.sup):''}</small></div><div class="lt">${money(b.q*b.c)}</div><button class="x" data-bd="${b.id}">✕</button></div>`).join('')||'<p class="mu">—</p>'}
 $('#bq').oninput=rBuy;
-$('#bres').onclick=e=>{const b=e.target.closest('.pb');if(b)bPick(db.products.find(p=>p.id==b.dataset.id))};
+$('#bresl').onclick=e=>{const b=e.target.closest('.pb');if(b)bPick(db.products.find(p=>p.id==b.dataset.id))};
 $('#bclr2').onclick=()=>{bSel=null;$('#bq').value='';rBuy()};
 $('#bu').onchange=()=>{if(bSel)$('#bc').value=bSel.cost?+(bSel.cost*$('#bu').value).toFixed(2):'';bTot()};
 $('#bn').oninput=$('#bc').oninput=bTot;
@@ -713,6 +766,20 @@ $('#pcn').oninput=$('#ppk').oninput=pdivUp;$('#pw').addEventListener('change',pd
 $('#pdgo').onclick=()=>{const f=+$('#pdu').value||1,c=parseFloat($('#pdc').value),pr=parseFloat($('#pdp').value);
  if(!isNaN(c))$('#pk').value=+(c/f).toFixed(2);if(!isNaN(pr))$('#pp').value=+(pr/f).toFixed(2);toast(t('saved'))};
 
+/* ---- small item pictures ---- */
+let pend=null,pendDel=false;
+const idbDel=async k=>{const d=await idb();return new Promise(r=>{const x=d.transaction('k','readwrite');x.objectStore('k').delete(k);x.oncomplete=()=>r()})};
+function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const S=96,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(im.width,im.height);
+ c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.6))};im.onerror=rej;im.src=u})}
+function imgShow(id){pend=null;pendDel=false;const x=id&&IMG[id];$('#pthumb').hidden=!x;if(x)$('#pthumb').src=x;$('#pphx').hidden=!x}
+function imgReset(){imgShow(null)}
+function imgSave(p){if(pend){IMG[p.id]=pend;idbSet('img:'+p.id,pend)}else if(pendDel){delete IMG[p.id];idbDel('img:'+p.id)}pend=null;pendDel=false}
+$('#pph0').onclick=()=>$('#pimg').click();
+$('#pimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pend=await shrink(f);pendDel=false;$('#pthumb').src=pend;$('#pthumb').hidden=false;$('#pphx').hidden=false}catch(_){toast(t('np2'))}e.target.value=''};
+$('#pphx').onclick=()=>{pend=null;pendDel=true;$('#pthumb').hidden=true;$('#pphx').hidden=true};
+async function loadImgs(){try{const d=await idb();await new Promise(r=>{const q=d.transaction('k').objectStore('k').openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(String(c.key).startsWith('img:'))IMG[String(c.key).slice(4)]=c.value;c.continue()}else r()};q.onerror=()=>r()});rList();if(cur==='prod')rProd()}catch(e){}}
+setTimeout(loadImgs,300);
+
 $('#set-store').onchange=e=>{db.store=e.target.value.trim()||'My Shop';push();refresh()};
 $('#set-cur').onchange=e=>{db.cur=e.target.value.trim()||'IQD';push();refresh()};
 
@@ -720,7 +787,7 @@ $('#set-cur').onchange=e=>{db.cur=e.target.value.trim()||'IQD';push();refresh()}
 async function initSync(){try{if(!window.claude)return;cdb=await claude.use('db');if(!cdb)return;let first=true;
  cdb.doc('shop/main').onSnapshot(s=>{const d=s.exists?s.data():null;
   if(!d){if(db.products.length||db.sales.length)push()}
-  else if((d.u||0)>(db.u||0)){db.products=d.products||[];db.store=d.store||db.store;db.cur=d.cur||db.cur;db.since=d.since||db.since;if(d.debts)db.debts=d.debts;if(d.exp)db.exp=d.exp;if(d.closes)db.closes=d.closes;if(d.cats)db.cats=d.cats;if(d.rc)db.rc=d.rc;if(d.buyp)db.buyp=d.buyp;db.del=[...new Set([...(db.del||[]),...(d.del||[])])];db.sales=db.sales.filter(x=>!db.del.includes(x.id));db.u=d.u;saveL();refresh()}
+  else if((d.u||0)>(db.u||0)){db.products=d.products||[];db.store=d.store||db.store;db.cur=d.cur||db.cur;db.since=d.since||db.since;if(d.debts)db.debts=d.debts;if(d.exp)db.exp=d.exp;if(d.closes)db.closes=d.closes;if(d.cats)db.cats=d.cats;if(d.rc)db.rc=d.rc;if(d.buyp)db.buyp=d.buyp;if(d.cprof)db.cprof=d.cprof;db.del=[...new Set([...(db.del||[]),...(d.del||[])])];db.sales=db.sales.filter(x=>!db.del.includes(x.id));db.u=d.u;saveL();refresh()}
   else if(first&&(d.u||0)<(db.u||0))push();
   first=false;chip(true)},()=>chip(false));
  cdb.collection('sales').onSnapshot(s=>{const have=new Set(db.sales.map(x=>x.id)),rem=new Set();let ch=false;
